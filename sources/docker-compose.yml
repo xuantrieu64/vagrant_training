@@ -1,0 +1,47 @@
+version: '3'
+
+volumes:
+  mysql-data:
+
+services:
+  web-backend:
+    build: ./11-training-php/configs/backend
+    container_name: web-backend-new
+    ports:
+      - "8080:80"
+    volumes:
+      - ./sources/11-training-php/configs:/var/www/html
+      - ./sources/11-training-php/configs/backend/php.ini:/usr/local/etc/php/php.ini
+      - ./sources/11-training-php/configs/httpd_security.conf:/etc/apache2/conf-available/security.conf
+    working_dir: /var/www/html
+    environment:
+      APP_ENV: local
+    depends_on:
+      - web-mysql-new
+    restart: always
+
+  web-mysql-new:
+    container_name: web-mysql-new
+    image: mysql:5.7.43
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    restart: always
+
+  web-phpmyadmin-new:
+    container_name: phpmyadmin-new
+    image: phpmyadmin/phpmyadmin
+    depends_on:
+      - web-mysql-new
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: web-mysql-new
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    restart: always
